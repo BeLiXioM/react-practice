@@ -36,12 +36,42 @@ function ProductCard(props: ProductCardProps) {
 }
 
 export default function App() {
+  const [onlyInStock, setOnlyInStock] = useState(false);
+   const products: Product[] = [
+    {id: 1, name: "Книга", price: 900, inStock: true },
+    {id: 2, name: "Ручка", price: 100, inStock: false },
+    {id: 3, name: "Тетрадь", price: 50, inStock: true },
+    {id: 4, name: "Ластик", price: 150, inStock: true }
+  ];
+  const availableProducts = products.filter(product => product.inStock);
+  const visibleProducts = onlyInStock ? availableProducts : products;
+  function handleToggleStock(): void{
+    setOnlyInStock(previousStock => !previousStock);
+  }
   return (
     <main>
       <h1>Товары</h1>
-      <ProductCard name="Книга" price={900} inStock={true}/>
-      <ProductCard name="Ручка" price={100} />
-      <ProductCard name="Тетрадь" price={50} inStock={true} />
+      <button onClick={handleToggleStock}>{onlyInStock ? "Показать все" : "Только в наличии"} </button>
+      <p>Показано товаров: {visibleProducts.length}</p>
+      {visibleProducts.length === 0 ? (
+  <p>Товары не найдены</p>
+    ) : (
+    visibleProducts.map(product => (
+    <ProductCard
+      key={product.id}
+      name={product.name}
+      price={product.price}
+      inStock={product.inStock}
+    />
+  ))
+)}
     </main>
   );
+}
+
+type Product = {
+  id: number;
+  name: string;
+  price: number;
+  inStock: boolean;
 }
