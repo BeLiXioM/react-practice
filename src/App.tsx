@@ -76,6 +76,18 @@ const handleRemoveFromCart = (productId: number): void => {
       .filter((item) => item.quantity > 0)
   );
 };
+const totalQuantity = cart.reduce( (total, item) => {
+  return total + item.quantity
+}, 0)
+const totalCost = cart.reduce((total, item) => {
+  const product = products.find(product => product.id === item.productId);
+  if(product === undefined){
+    return total;
+  }
+  else{
+    return total + product.price * item.quantity;
+  }
+}, 0)
   return (
     <main>
       <h1>Товары</h1>
@@ -87,6 +99,8 @@ const handleRemoveFromCart = (productId: number): void => {
       <button onClick={handleToggleStock}>{onlyInStock ? "Показать все" : "Только в наличии"} </button>
       
       <p>Показано товаров: {visibleProducts.length}</p>
+      <p>Всего выбрано: {totalQuantity}</p>
+      <p>Стоимость корзины: {totalCost} ₽</p>
       {visibleProducts.length === 0 ? (
   <p>Товары не найдены</p>
     ) : (
