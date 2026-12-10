@@ -4,31 +4,27 @@ type ProductCardProps = {
   name: string;
   price: number;
   inStock?: boolean;
+  quantity: number;
+  onAdd: () => void;
+  onRemove: () => void;
 };
 
 function ProductCard(props: ProductCardProps) {
   const inStock = props.inStock ?? false;
-  function handleBuy(): void {
-  setCount(previousCount => previousCount + 1);
-  }
-  const [count, setCount] = useState(0);
-
-  function handleDel(): void{
-    if (count > 0){
-    setCount(previousCount => previousCount - 1);
-    }
-    
-  }
-  const totalPrice = props.price * count;
+  const totalPrice = props.price * props.quantity;
 
   return (
     <article>
       <h2>{props.name}</h2>
       <p>Цена: {props.price} ₽</p>
       <p>{inStock ? "В наличии" : "Нет в наличии"}</p>
-      <button disabled={!inStock} onClick={handleBuy}>Купить</button>
-      <button disabled={count === 0} onClick={handleDel}>Удалить</button>
-      <p>Выбрано: {count}</p>
+      <button disabled={!inStock} onClick={props.onAdd}>
+        Купить
+      </button>
+      <button disabled={props.quantity === 0} onClick={props.onRemove}>
+        Удалить
+      </button>
+      <p>Выбрано: {props.quantity}</p>
       <p>Стоимость выбранного: {totalPrice} ₽</p>
     </article>
     
@@ -38,6 +34,7 @@ function ProductCard(props: ProductCardProps) {
 export default function App() {
   const [onlyInStock, setOnlyInStock] = useState(false);
   const [search, setSearch] = useState("");
+  const [cart, setCart] = useState<CartItem[]>([]);
    const products: Product[] = [
     {id: 1, name: "Книга", price: 900, inStock: true },
     {id: 2, name: "Ручка", price: 100, inStock: false },
@@ -53,6 +50,32 @@ export default function App() {
   function handleToggleStock(): void{
     setOnlyInStock(previousStock => !previousStock);
   }
+  function handleAddToCart(productId: number): void {
+  setCart(previousCart => {
+    const hasProduct = previousCart.some(item => item.productId === productId);
+
+    if (!hasProduct) {
+      return [...previousCart, { productId, quantity: 1 }];
+    } else {
+      return previousCart.map(item =>
+        item.productId === productId
+          ? { ...item, quantity: item.quantity + 1 }
+          : item
+      );
+    }
+  });
+}
+const handleRemoveFromCart = (productId: number): void => {
+  setCart((previousCart) =>
+    previousCart
+      .map((item) =>
+        item.productId === productId
+          ? { ...item, quantity: item.quantity - 1 }
+          : item
+      )
+      .filter((item) => item.quantity > 0)
+  );
+};
   return (
     <main>
       <h1>Товары</h1>
@@ -67,15 +90,24 @@ export default function App() {
       {visibleProducts.length === 0 ? (
   <p>Товары не найдены</p>
     ) : (
-    visibleProducts.map(product => (
-    <ProductCard
-      key={product.id}
-      name={product.name}
-      price={product.price}
-      inStock={product.inStock}
-    />
-  ))
+    visibleProducts.map((product) => {
+    const cartItem = cart.find((item) => item.productId === product.id);
+    const quantity = cartItem?.quantity ?? 0;
+
+    return (
+      <ProductCard
+        key={product.id}
+        name={product.name}
+        price={product.price}
+        inStock={product.inStock}
+        quantity={quantity}
+        onAdd={() => handleAddToCart(product.id)}
+        onRemove={() => handleRemoveFromCart(product.id)}
+      />
+    );
+  })
 )}
+  
     </main>
   );
 }
@@ -86,3 +118,8 @@ type Product = {
   price: number;
   inStock: boolean;
 }
+
+type CartItem = {
+  productId: number;
+  quantity: number;
+};
